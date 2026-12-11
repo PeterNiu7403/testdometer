@@ -4,7 +4,7 @@
   "private": true,
   "description": "Lightweight real-time local Test Mission Control with macOS menu bar, parallel lane swimlanes, one-click discovery, and universal framework/agent adapters",
   "type": "module",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "engines": {
     "node": ">=20"
   },

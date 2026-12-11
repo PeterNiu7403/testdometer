@@ -4,7 +4,7 @@
   "private": true,
   "description": "Precision telemetry UI and compact macOS menu bar popover for Testdometer",
   "type": "module",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173",
     "build": "tsc -p tsconfig.json --noEmit && vite build",

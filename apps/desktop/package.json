@@ -4,6 +4,7 @@
   "private": true,
   "description": "Testdometer native macOS Menu Bar and Desktop Shell powered by Tauri v2",
   "type": "module",
+  "license": "AGPL-3.0-or-later",
   "scripts": {
     "icons": "python3 scripts/generate-icons.py",
     "stage:resources": "node scripts/stage-resources.mjs",

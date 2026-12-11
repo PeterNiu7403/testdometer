@@ -12,7 +12,7 @@
 [![Platform](https://img.shields.io/badge/macOS-Apple%20Silicon%20%26%20Intel-111827?logo=apple&logoColor=white)](https://github.com/PeterNiu7403/testdometer/releases)
 [![Node](https://img.shields.io/badge/Node.js-%E2%89%A5%2020-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Tauri v2](https://img.shields.io/badge/Desktop-Rust%20%2F%20Tauri%20v2-24C8DB?logo=tauri&logoColor=white)](https://v2.tauri.app/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-0EA5E9.svg)](./LICENSE)
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-0EA5E9.svg)](./LICENSE)
 
 </div>
 
@@ -247,4 +247,4 @@ cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml --target x86_64-ap
 
 ## 许可证
 
-[MIT](./LICENSE)
+本项目采用 [GNU Affero General Public License v3.0（AGPL-3.0-or-later）](./LICENSE) 开源许可协议。任何衍生作品及通过网络向用户提供服务的部署均须遵守 AGPL-3.0 条款并公开对应源代码。

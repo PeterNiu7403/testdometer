@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "Zero-dependency canonical types, reducer, validators, and API contract for Testdometer",
   "type": "module",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
