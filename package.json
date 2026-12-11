@@ -1,0 +1,30 @@
+{
+  "name": "testdometer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lightweight real-time local Test Mission Control with macOS menu bar, parallel lane swimlanes, one-click discovery, and universal framework/agent adapters",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@testdometer/protocol && npm run build --workspace=@testdometer/daemon && npm run build --workspace=@testdometer/adapters && npm run build --workspace=@testdometer/ui",
+    "typecheck": "npm run typecheck --workspace=@testdometer/protocol && npm run typecheck --workspace=@testdometer/daemon && npm run typecheck --workspace=@testdometer/adapters && npm run typecheck --workspace=@testdometer/ui",
+    "test": "npm run test --workspace=@testdometer/protocol && npm run test --workspace=@testdometer/daemon && npm run test --workspace=@testdometer/adapters",
+    "dev": "sh -c 'trap \"kill 0\" INT TERM; npm run dev:daemon & npm run dev:ui & wait'",
+    "dev:daemon": "npm run dev --workspace=@testdometer/daemon",
+    "dev:ui": "npm run dev --workspace=@testdometer/ui",
+    "demo": "npm run demo --workspace=@testdometer/daemon",
+    "desktop:test": "cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml",
+    "desktop:check": "cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml",
+    "desktop:build": "npm run build && npm --prefix apps/desktop run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}

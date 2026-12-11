@@ -1,0 +1,430 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    color-scheme: light;
+    /* Ceramic Instrument (Light Mode) */
+    --td-canvas: #f2f4f8;
+    --td-panel: #ffffff;
+    --td-panel-recessed: #edf1f6;
+    --td-dial-well: #f5f7fb;
+    --td-surface: #e9eef5;
+    --td-surface-hover: #dfe6ef;
+    --td-border: rgba(15, 23, 42, 0.09);
+    --td-border-strong: rgba(15, 23, 42, 0.16);
+    --td-bevel: rgba(255, 255, 255, 0.92);
+    --td-bevel-bottom: rgba(15, 23, 42, 0.045);
+    --td-text: #0f172a;
+    --td-text-secondary: #475569;
+    --td-text-muted: #64748b;
+    --td-tick-major: rgba(15, 23, 42, 0.46);
+    --td-tick-minor: rgba(15, 23, 42, 0.17);
+    --td-track-groove: rgba(15, 23, 42, 0.09);
+    --td-grid-line: rgba(15, 23, 42, 0.036);
+    --td-pod-shadow:
+      0 1px 0 inset rgba(255, 255, 255, 0.96),
+      0 -1px 0 inset rgba(15, 23, 42, 0.04),
+      0 1px 2px rgba(15, 23, 42, 0.05),
+      0 12px 28px -16px rgba(15, 23, 42, 0.13);
+    --td-hero-shadow:
+      0 1px 0 inset rgba(255, 255, 255, 0.98),
+      0 -1px 0 inset rgba(15, 23, 42, 0.05),
+      0 2px 6px rgba(15, 23, 42, 0.06),
+      0 22px 48px -20px rgba(15, 23, 42, 0.16);
+    --td-modal-shadow:
+      0 1px 0 inset rgba(255, 255, 255, 0.96),
+      0 24px 64px -18px rgba(15, 23, 42, 0.28),
+      0 4px 12px rgba(15, 23, 42, 0.08);
+    --td-pill-shadow:
+      0 1px 0 inset rgba(255, 255, 255, 0.42),
+      0 2px 8px -2px rgba(2, 132, 199, 0.45);
+    --td-recessed-shadow:
+      inset 0 1px 2px rgba(15, 23, 42, 0.055),
+      0 1px 0 rgba(255, 255, 255, 0.7);
+
+    /* High-contrast Ceramic semantic accents */
+    --td-emerald: #059669;
+    --td-emerald-bright: #10b981;
+    --td-sky: #0284c7;
+    --td-sky-bright: #0ea5e9;
+    --td-amber: #d97706;
+    --td-amber-bright: #f59e0b;
+    --td-crimson: #e11d48;
+    --td-crimson-bright: #f43f5e;
+
+    --td-ease-instrument: cubic-bezier(0.22, 1, 0.36, 1);
+    --td-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', Roboto, sans-serif;
+    --td-font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  .dark {
+    color-scheme: dark;
+    /* Obsidian Cockpit (Dark Mode) */
+    --td-canvas: #07090d;
+    --td-panel: #0d1118;
+    --td-panel-recessed: #080b10;
+    --td-dial-well: #070a10;
+    --td-surface: #131923;
+    --td-surface-hover: #1a2230;
+    --td-border: rgba(255, 255, 255, 0.085);
+    --td-border-strong: rgba(255, 255, 255, 0.16);
+    --td-bevel: rgba(255, 255, 255, 0.075);
+    --td-bevel-bottom: rgba(0, 0, 0, 0.42);
+    --td-text: #f1f5f9;
+    --td-text-secondary: #94a3b8;
+    --td-text-muted: #64748b;
+    --td-tick-major: rgba(241, 245, 249, 0.48);
+    --td-tick-minor: rgba(241, 245, 249, 0.16);
+    --td-track-groove: rgba(255, 255, 255, 0.08);
+    --td-grid-line: rgba(148, 163, 184, 0.045);
+    --td-pod-shadow:
+      0 1px 0 inset rgba(255, 255, 255, 0.075),
+      0 -1px 0 inset rgba(0, 0, 0, 0.38),
+      0 16px 38px -20px rgba(0, 0, 0, 0.78);
+    --td-hero-shadow:
+      0 1px 0 inset rgba(255, 255, 255, 0.11),
+      0 -1px 0 inset rgba(0, 0, 0, 0.48),
+      0 28px 60px -22px rgba(0, 0, 0, 0.88);
+    --td-modal-shadow:
+      0 1px 0 inset rgba(255, 255, 255, 0.1),
+      0 30px 72px -18px rgba(0, 0, 0, 0.9),
+      0 0 0 1px rgba(255, 255, 255, 0.04);
+    --td-pill-shadow:
+      0 1px 0 inset rgba(255, 255, 255, 0.36),
+      0 3px 12px -2px rgba(14, 165, 233, 0.42);
+    --td-recessed-shadow:
+      inset 0 1px 3px rgba(0, 0, 0, 0.45),
+      0 1px 0 rgba(255, 255, 255, 0.04);
+
+    /* Luminous Obsidian instrument accents */
+    --td-emerald: #10b981;
+    --td-emerald-bright: #34d399;
+    --td-sky: #38bdf8;
+    --td-sky-bright: #67e8f9;
+    --td-amber: #f59e0b;
+    --td-amber-bright: #fbbf24;
+    --td-crimson: #f43f5e;
+    --td-crimson-bright: #fb7185;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--td-canvas);
+    color: var(--td-text);
+    font-family: var(--td-font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  code,
+  pre,
+  kbd,
+  .font-mono {
+    font-family: var(--td-font-mono);
+  }
+}
+
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--td-sky);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Disable transitions briefly during theme flips to avoid Chromium custom-property transition stalls */
+.td-no-transitions,
+.td-no-transitions *,
+.td-no-transitions *::before,
+.td-no-transitions *::after {
+  transition: none !important;
+}
+
+.td-canvas {
+  background-color: var(--td-canvas);
+  color: var(--td-text);
+}
+
+.td-panel {
+  background-color: var(--td-panel);
+  border: 1px solid var(--td-border);
+  box-shadow: 0 1px 0 inset var(--td-bevel);
+}
+
+.td-pod {
+  background: linear-gradient(180deg, var(--td-panel) 0%, color-mix(in srgb, var(--td-panel) 94%, var(--td-panel-recessed)) 100%);
+  border: 1px solid var(--td-border);
+  box-shadow: var(--td-pod-shadow);
+}
+
+.td-hero-pod {
+  background: linear-gradient(180deg, var(--td-panel) 0%, var(--td-panel-recessed) 100%);
+  border: 1px solid var(--td-border-strong);
+  box-shadow: var(--td-hero-shadow);
+}
+
+.td-modal {
+  background-color: var(--td-panel);
+  border: 1px solid var(--td-border-strong);
+  box-shadow: var(--td-modal-shadow);
+}
+
+.td-surface {
+  background-color: var(--td-surface);
+  border: 1px solid var(--td-border);
+  box-shadow: 0 1px 0 inset var(--td-bevel);
+}
+
+.td-recessed {
+  background-color: var(--td-panel-recessed);
+  border: 1px solid var(--td-border);
+  box-shadow: var(--td-recessed-shadow);
+}
+
+.td-pill-active {
+  box-shadow: var(--td-pill-shadow);
+}
+
+.td-card-interactive {
+  transition:
+    transform 180ms var(--td-ease-instrument),
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.td-card-interactive:hover {
+  transform: translateY(-1px);
+}
+
+.td-card-interactive:active {
+  transform: scale(0.985);
+}
+
+.td-cta {
+  transition:
+    transform 160ms var(--td-ease-instrument),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.td-cta:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.td-border {
+  border-color: var(--td-border);
+}
+
+.td-border-strong {
+  border-color: var(--td-border-strong);
+}
+
+.td-text-secondary {
+  color: var(--td-text-secondary);
+}
+
+.td-text-muted {
+  color: var(--td-text-muted);
+}
+
+/* Precision cockpit backdrop micro-grid */
+.td-cockpit-grid {
+  background-image:
+    linear-gradient(to right, var(--td-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--td-grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Tauri macOS Overlay titlebar drag regions */
+[data-tauri-drag-region] {
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+[data-tauri-drag-region] button,
+[data-tauri-drag-region] input,
+[data-tauri-drag-region] select,
+[data-tauri-drag-region] a,
+[data-tauri-no-drag] {
+  -webkit-app-region: no-drag;
+}
+
+/* Precision breathing glow on active instruments */
+@keyframes tacho-breathe {
+  0%,
+  100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 0.88;
+  }
+}
+
+.animate-tacho-breathe {
+  animation: tacho-breathe 2.6s ease-in-out infinite;
+}
+
+/* Subtle indeterminate scan bar for active suites without numeric % */
+@keyframes lane-scan {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+.animate-lane-scan {
+  animation: lane-scan 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Smooth luminous shimmer sweep across active progress tracks */
+@keyframes cockpit-shimmer {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.animate-cockpit-shimmer {
+  animation: cockpit-shimmer 2.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Gentle pulse for active LED concurrency bar */
+@keyframes led-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-led-pulse {
+  animation: led-pulse 1.9s ease-in-out infinite;
+}
+
+/* Smooth view transition when switching Cockpit <-> Pro */
+@keyframes td-view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-td-view-enter {
+  animation: td-view-enter 180ms var(--td-ease-instrument) both;
+}
+
+/* Crisp spring-like modal pop-in and backdrop fade */
+@keyframes td-backdrop-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-td-backdrop {
+  animation: td-backdrop-fade 160ms ease-out both;
+}
+
+@keyframes td-modal-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-td-modal {
+  animation: td-modal-pop 200ms var(--td-ease-instrument) both;
+}
+
+/* Toast entrance */
+@keyframes td-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-td-toast {
+  animation: td-toast-in 200ms var(--td-ease-instrument) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tacho-breathe,
+  .animate-lane-scan,
+  .animate-cockpit-shimmer,
+  .animate-led-pulse,
+  .animate-td-view-enter,
+  .animate-td-backdrop,
+  .animate-td-modal,
+  .animate-td-toast,
+  .animate-pulse,
+  .animate-ping,
+  .animate-spin {
+    animation: none !important;
+  }
+
+  .td-card-interactive,
+  .td-cta {
+    transition: none !important;
+  }
+
+  .td-card-interactive:hover,
+  .td-card-interactive:active,
+  .td-cta:active:not(:disabled) {
+    transform: none !important;
+  }
+}
+
+/* Instrument slim scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--td-border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--td-border-strong);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--td-text-muted);
+}

@@ -1,0 +1,62 @@
+{
+  "name": "@testdometer/adapters",
+  "version": "0.1.0",
+  "description": "Zero-dependency framework reporters, format parsers, universal CLI wrapper, and native MCP server for Testdometer",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./vitest": {
+      "types": "./dist/vitest.d.ts",
+      "import": "./dist/vitest.js",
+      "default": "./dist/vitest.js"
+    },
+    "./playwright": {
+      "types": "./dist/playwright.d.ts",
+      "import": "./dist/playwright.js",
+      "default": "./dist/playwright.js"
+    },
+    "./jest": {
+      "types": "./dist/jest.d.ts",
+      "import": "./dist/jest.js",
+      "default": "./dist/jest.js"
+    },
+    "./junit": {
+      "types": "./dist/junit.d.ts",
+      "import": "./dist/junit.js",
+      "default": "./dist/junit.js"
+    },
+    "./mcp": {
+      "types": "./dist/mcp.d.ts",
+      "import": "./dist/mcp.js",
+      "default": "./dist/mcp.js"
+    },
+    "./wrap": {
+      "types": "./dist/wrap.d.ts",
+      "import": "./dist/wrap.js",
+      "default": "./dist/wrap.js"
+    }
+  },
+  "bin": {
+    "testdometer-wrap": "./dist/bin/testdometer-wrap.js",
+    "testdometer-mcp": "./dist/bin/testdometer-mcp.js",
+    "testdometer-ingest": "./dist/bin/testdometer-ingest.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@testdometer/protocol": "^0.1.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node --input-type=module -e \"import { chmodSync } from 'node:fs'; for (const f of ['dist/bin/testdometer-wrap.js','dist/bin/testdometer-mcp.js','dist/bin/testdometer-ingest.js']) { try { chmodSync(f, 0o755); } catch {} }\"",
+    "typecheck": "tsc -p tsconfig.test.json --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js"
+  }
+}

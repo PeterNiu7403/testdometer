@@ -1,0 +1,13 @@
+node_modules/
+dist/
+dist-test/
+target/
+.DS_Store
+*.log
+coverage/
+**/src-tauri/target/
+**/src-tauri/gen/
+apps/desktop/src-tauri/resources/
+release-artifacts/
+.vite/
+*.tsbuildinfo

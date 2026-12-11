@@ -1,0 +1,249 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name (e.g. v0.1.0; defaults to v<package.json version>)'
+        required: false
+        type: string
+      publish_release:
+        description: 'Publish artifacts to GitHub Releases (always true on tag push)'
+        required: false
+        default: false
+        type: boolean
+      prerelease:
+        description: 'Mark release as pre-release'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-macos:
+    name: Build macOS (${{ matrix.arch_label }})
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-apple-darwin
+            arch_label: macos-arm64
+            lipo_arch: arm64
+          - target: x86_64-apple-darwin
+            arch_label: macos-x86_64
+            lipo_arch: x86_64
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release version
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          elif [[ -n "${{ inputs.tag }}" ]]; then
+            TAG="${{ inputs.tag }}"
+          else
+            PKG_VERSION="$(node -p "require('./package.json').version")"
+            TAG="v${PKG_VERSION}"
+          fi
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+          key: release-${{ matrix.target }}
+
+      - name: Install dependencies, build workspaces, and run tests
+        run: |
+          npm ci
+          npm run build
+          npm test
+
+      - name: Stage standalone desktop runtime resources
+        run: node apps/desktop/scripts/stage-resources.mjs
+
+      - name: Build Tauri .app and .dmg (${{ matrix.target }})
+        working-directory: apps/desktop
+        env:
+          CI: true
+          RAW_APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          RAW_APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          RAW_APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          RAW_APPLE_ID: ${{ secrets.APPLE_ID }}
+          RAW_APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          RAW_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Only export Apple signing/notarization variables when secrets are configured,
+          # so unsigned community builds succeed cleanly without empty-secret errors.
+          if [[ -n "${RAW_APPLE_CERTIFICATE:-}" ]]; then
+            export APPLE_CERTIFICATE="$RAW_APPLE_CERTIFICATE"
+          fi
+          if [[ -n "${RAW_APPLE_CERTIFICATE_PASSWORD:-}" ]]; then
+            export APPLE_CERTIFICATE_PASSWORD="$RAW_APPLE_CERTIFICATE_PASSWORD"
+          fi
+          if [[ -n "${RAW_APPLE_SIGNING_IDENTITY:-}" ]]; then
+            export APPLE_SIGNING_IDENTITY="$RAW_APPLE_SIGNING_IDENTITY"
+          fi
+          if [[ -n "${RAW_APPLE_ID:-}" ]]; then
+            export APPLE_ID="$RAW_APPLE_ID"
+          fi
+          if [[ -n "${RAW_APPLE_PASSWORD:-}" ]]; then
+            export APPLE_PASSWORD="$RAW_APPLE_PASSWORD"
+          fi
+          if [[ -n "${RAW_APPLE_TEAM_ID:-}" ]]; then
+            export APPLE_TEAM_ID="$RAW_APPLE_TEAM_ID"
+          fi
+
+          npx --yes @tauri-apps/cli@2 build --target "${{ matrix.target }}" --bundles app,dmg
+
+      - name: Verify bundle integrity and package release artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.meta.outputs.version }}"
+          TARGET="${{ matrix.target }}"
+          ARCH_LABEL="${{ matrix.arch_label }}"
+          EXPECTED_LIPO="${{ matrix.lipo_arch }}"
+          BUNDLE_DIR="apps/desktop/src-tauri/target/${TARGET}/release/bundle"
+          APP_PATH="${BUNDLE_DIR}/macos/Testdometer.app"
+
+          test -d "${APP_PATH}"
+          test -f "${APP_PATH}/Contents/Resources/resources/runtime/daemon/cli.mjs"
+          test -f "${APP_PATH}/Contents/Resources/resources/runtime/adapters/testdometer-wrap.mjs"
+          test -f "${APP_PATH}/Contents/Resources/resources/runtime/adapters/testdometer-mcp.mjs"
+          test -f "${APP_PATH}/Contents/Resources/resources/runtime/adapters/testdometer-ingest.mjs"
+          test -f "${APP_PATH}/Contents/Resources/resources/runtime/ui/dist/index.html"
+
+          ACTUAL_ARCHS="$(lipo -archs "${APP_PATH}/Contents/MacOS/testdometer-desktop")"
+          echo "Built Mach-O architectures: ${ACTUAL_ARCHS}"
+          [[ "${ACTUAL_ARCHS}" == *"${EXPECTED_LIPO}"* ]]
+
+          mkdir -p release-artifacts
+
+          shopt -s nullglob
+          DMG_FILES=("${BUNDLE_DIR}/dmg/"*.dmg)
+          if [[ ${#DMG_FILES[@]} -eq 0 ]]; then
+            echo "No .dmg bundle found in ${BUNDLE_DIR}/dmg" >&2
+            exit 1
+          fi
+          cp "${DMG_FILES[0]}" "release-artifacts/Testdometer_${VERSION}_${ARCH_LABEL}.dmg"
+
+          COPYFILE_DISABLE=1 tar -C "${BUNDLE_DIR}/macos" \
+            -czf "release-artifacts/Testdometer_${VERSION}_${ARCH_LABEL}.app.tar.gz" \
+            Testdometer.app
+
+          ls -lh release-artifacts/
+
+      - name: Upload architecture artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.arch_label }}
+          path: release-artifacts/*
+          if-no-files-found: error
+
+  publish-release:
+    name: Generate Checksums & Publish GitHub Release
+    needs: [build-macos]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release metadata
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            TAG="${GITHUB_REF_NAME}"
+            SHOULD_PUBLISH="true"
+          else
+            if [[ -n "${{ inputs.tag }}" ]]; then
+              TAG="${{ inputs.tag }}"
+            else
+              PKG_VERSION="$(node -p "require('./package.json').version")"
+              TAG="v${PKG_VERSION}"
+            fi
+            SHOULD_PUBLISH="${{ inputs.publish_release }}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "should_publish=${SHOULD_PUBLISH}" >> "$GITHUB_OUTPUT"
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+          pattern: release-macos-*
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS.txt
+        working-directory: release-artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          LC_ALL=C sha256sum Testdometer_* | sort -k2 > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload combined release bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-bundle-${{ steps.meta.outputs.tag }}
+          path: release-artifacts/*
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: steps.meta.outputs.should_publish == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: Testdometer ${{ steps.meta.outputs.tag }}
+          prerelease: ${{ inputs.prerelease == true }}
+          generate_release_notes: true
+          body: |
+            ## macOS Downloads
+
+            - **Apple Silicon (M1 / M2 / M3 / M4):** `Testdometer_*_macos-arm64.dmg` (or `.app.tar.gz`)
+            - **Intel (`x86_64`):** `Testdometer_*_macos-x86_64.dmg` (or `.app.tar.gz`)
+            - **Checksums:** `SHA256SUMS.txt` (`shasum -a 256 -c SHA256SUMS.txt`)
+
+            ### Install & Gatekeeper Note
+
+            1. Drag `Testdometer.app` to `/Applications`.
+            2. Requires **Node.js >= 20** on your Mac.
+            3. For unsigned community builds, clear macOS quarantine once before first launch:
+               ```bash
+               xattr -cr /Applications/Testdometer.app
+               ```
+          files: |
+            release-artifacts/*.dmg
+            release-artifacts/*.app.tar.gz
+            release-artifacts/SHA256SUMS.txt

@@ -1,0 +1,18 @@
+{
+  "name": "@testdometer/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Testdometer native macOS Menu Bar and Desktop Shell powered by Tauri v2",
+  "type": "module",
+  "scripts": {
+    "icons": "python3 scripts/generate-icons.py",
+    "stage:resources": "node scripts/stage-resources.mjs",
+    "check": "cargo check --manifest-path src-tauri/Cargo.toml",
+    "test": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "build:rust": "cargo build --manifest-path src-tauri/Cargo.toml",
+    "dev": "npx --yes @tauri-apps/cli@2 dev",
+    "build": "npm run stage:resources && npx --yes @tauri-apps/cli@2 build",
+    "build:arm64": "npm run stage:resources && npx --yes @tauri-apps/cli@2 build --target aarch64-apple-darwin",
+    "build:x86_64": "npm run stage:resources && npx --yes @tauri-apps/cli@2 build --target x86_64-apple-darwin"
+  }
+}
